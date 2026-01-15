@@ -142,60 +142,30 @@
           showMessage("regMessage", "Passwords do not match", false);
           return;
         }
-        
-        // Create form and submit to server
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = 'register';
-        
-        const fields = {
-          fullName: name,
-          email: email,
-          password: password,
-          confirmPassword: confirm
-        };
-        
-        for (const key in fields) {
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = key;
-          input.value = fields[key];
-          form.appendChild(input);
-        }
-        
-        document.body.appendChild(form);
-        form.submit();
+        localStorage.setItem("user", JSON.stringify({ name, email, password }));
+        showMessage(
+          "regMessage",
+          "Registration successful! You can now login.",
+          true
+        );
       }
 
       function login() {
         const email = document.getElementById("loginEmail").value;
         const password = document.getElementById("loginPassword").value;
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-        if (!email || !password) {
-          showMessage("loginMessage", "Please fill all fields", false);
-          return;
+        if (email === user.email && password === user.password) {
+          localStorage.setItem("loggedIn", "true");
+          showMessage(
+            "loginMessage",
+            "Login successful! Welcome " + user.name,
+            true
+          );
+          window.location.href = "productCatalogue";
+        } else {
+          showMessage("loginMessage", "Invalid credentials", false);
         }
-        
-        // Create form and submit to server
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = 'login';
-        
-        const fields = {
-          email: email,
-          password: password
-        };
-        
-        for (const key in fields) {
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = key;
-          input.value = fields[key];
-          form.appendChild(input);
-        }
-        
-        document.body.appendChild(form);
-        form.submit();
       }
 
       function showMessage(elementId, text, success) {

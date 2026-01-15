@@ -19,13 +19,13 @@ import java.util.Map;
  */
 @Controller
 public class ProductController {
-    
+
     @Autowired
     private ProductService productService;
-    
+
     @Autowired
     private ReviewService reviewService;
-    
+
     /**
      * Display product catalogue.
      */
@@ -33,7 +33,7 @@ public class ProductController {
     public String productCatalogue(Model model, HttpSession session) {
         List<Product> products = productService.getActiveProducts();
         model.addAttribute("products", products);
-        
+
         // Get cart count for navbar
         @SuppressWarnings("unchecked")
         Map<Integer, Integer> cart = (Map<Integer, Integer>) session.getAttribute("cart");
@@ -44,10 +44,10 @@ public class ProductController {
             }
         }
         model.addAttribute("cartCount", cartCount);
-        
+
         return "productCatalogue";
     }
-    
+
     /**
      * Display product details (optional).
      */
@@ -57,13 +57,12 @@ public class ProductController {
         if (product == null) {
             return "redirect:/productCatalogue";
         }
-        
+
         List<Review> reviews = reviewService.getReviewsByProductId(id);
-        
+
         model.addAttribute("product", product);
         model.addAttribute("reviews", reviews);
-        
+
         return "productDetails"; // Create this JSP if needed
     }
 }
-

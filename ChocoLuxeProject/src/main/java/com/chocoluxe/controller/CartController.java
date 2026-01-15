@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpSession;
 import java.math.BigDecimal;
@@ -66,7 +67,7 @@ public class CartController {
     }
 
     /**
-     * Add item to cart.
+     * Add item to cart (form submission).
      */
     @PostMapping("/cart/add")
     public String addToCart(@RequestParam int productId,
@@ -80,6 +81,50 @@ public class CartController {
         session.setAttribute("cart", cart);
 
         return "redirect:/productCatalogue";
+    }
+
+    /**
+     * Add item to cart (AJAX - returns JSON).
+     */
+    @PostMapping("/cart/addAjax")
+    @ResponseBody
+    public Map<String, Object> addToCartAjax(@RequestParam int productId,
+            @RequestParam(defaultValue = "1") int quantity,
+            HttpSession session) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            @SuppressWarnings("unchecked")
+            Map<Integer, Integer> cart = (Map<Integer, Integer>) session.getAttribute("cart");
+
+            if (cart == null) {
+                cart = new HashMap<>();
+            }
+
+            // Get product name for message
+            String productName = "Item";
+            Product product = productService.getProductById(productId);
+            if (product != null) {
+                productName = product.getName();
+            }
+
+            // Add to cart
+            cart = cartService.addToCart(cart, productId, quantity);
+            session.setAttribute("cart", cart);
+
+            int cartCount = cartService.getCartItemCount(cart);
+
+            response.put("success", true);
+            response.put("cartCount", cartCount);
+            response.put("message", productName + " added to cart");
+
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error: " + e.getMessage());
+        }
+
+        return response;
     }
 
     /**
