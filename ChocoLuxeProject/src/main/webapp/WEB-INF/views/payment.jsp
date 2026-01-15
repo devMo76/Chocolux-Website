@@ -1,33 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%
-    // Get cart items from session
-    java.util.List<String> cartItems = (java.util.List<String>) session.getAttribute("cartItems");
-    Double subtotal = (Double) session.getAttribute("subtotal");
-    if (cartItems == null) {
-        cartItems = new java.util.ArrayList<>();
-        cartItems.add("Dark Chocolate x 2");
-        cartItems.add("Milk Chocolate x 1");
-        session.setAttribute("cartItems", cartItems);
-    }
-    if (subtotal == null) {
-        subtotal = 16.97;
-        session.setAttribute("subtotal", subtotal);
-    }
-    
-    String shipping = "5.00";
-    String discount = request.getParameter("discount");
-    Double discountAmount = 0.0;
-    Double total = subtotal + 5.0;
-    
-    if (discount != null) {
-        if ("SAVE10".equals(discount)) {
-            discountAmount = subtotal * 0.1;
-        } else if ("SAVE20".equals(discount)) {
-            discountAmount = subtotal * 0.2;
-        }
-        total = subtotal + 5.0 - discountAmount;
-    }
-%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -136,6 +109,13 @@
         button:hover {
             background-color: #4a2f17;
         }
+        .mock-data-btn {
+            background-color: #d4a574;
+            margin-bottom: 10px;
+        }
+        .mock-data-btn:hover {
+            background-color: #8b5a2b;
+        }
         .success-message {
             display: none;
             background-color: #d4edda;
@@ -153,6 +133,7 @@
     <div class="container">
         <div class="section">
             <h2>Shipping Address</h2>
+            <button type="button" class="mock-data-btn" onclick="fillMockData()">📋 Fill Mock Data</button>
             <form id="paymentForm" action="processPayment.jsp" method="POST">
                 <input type="text" placeholder="Full Name" name="fullName" required />
                 <input type="email" placeholder="Email" name="email" required />
@@ -183,58 +164,51 @@
 
                 <div class="order-summary">
                     <h3 style="color: #6b4423; font-size: 16px">Order Summary</h3>
-                    <% for (String item : cartItems) { 
-                        String[] parts = item.split(" x ");
-                        if (parts.length == 2) { %>
-                    <div class="order-item">
-                        <span><%= parts[0] %> x <%= parts[1] %></span>
-                        <span>
-                            <% if (item.contains("Dark Chocolate")) { %>
-                                $11.98
-                            <% } else if (item.contains("Milk Chocolate")) { %>
-                                $4.99
-                            <% } else { %>
-                                $0.00
-                            <% } %>
-                        </span>
-                    </div>
-                    <% } } %>
-
+                    <c:if test="${not empty cartItems}">
+                        <c:forEach items="${cartItems}" var="item">
+                            <div class="order-item">
+                                <span>${item.product.name}</span>
+                                <span>
+                                    $<fmt:formatNumber value="${item.product.price}" type="currency" currencySymbol="" maxFractionDigits="2" /> x ${item.quantity}
+                                </span>
+                            </div>
+                        </c:forEach>
+                    </c:if>
+                    <c:if test="${empty cartItems}">
+                        <div class="order-item">
+                            <span>No items in cart</span>
+                        </div>
+                    </c:if>
                     <div class="discount-section">
                         <div class="discount-input">
-                            <input type="text" id="discountCode" placeholder="Discount Code" 
-                                   value="<%= discount != null ? discount : "" %>" />
+                            <input type="text" id="discountCode" placeholder="Discount Code" />
                             <button type="button" onclick="applyDiscount()" style="margin-top: 0">
                                 Apply
                             </button>
                         </div>
-                        <div id="discountMessage" style="margin-top: 5px; font-size: 13px">
-                            <% if (discount != null && discountAmount > 0) { %>
-                                Discount applied!
-                            <% } %>
-                        </div>
+                        <div id="discountMessage" style="margin-top: 5px; font-size: 13px"></div>
                     </div>
 
                     <div class="summary-row">
                         <span>Subtotal:</span>
-                        <span id="subtotal">$<%= String.format("%.2f", subtotal) %></span>
+                        <span id="subtotal">$<fmt:formatNumber value="${cartTotal}" type="currency" currencySymbol="" maxFractionDigits="2" /></span>
                     </div>
                     <div class="summary-row">
                         <span>Discount:</span>
-                        <span id="discount">-$<%= String.format("%.2f", discountAmount) %></span>
+                        <span id="discount">-$<span id="discountAmount">0.00</span></span>
                     </div>
                     <div class="summary-row">
                         <span>Shipping:</span>
-                        <span>$<%= shipping %></span>
+                        <span>$5.00</span>
                     </div>
                     <div class="summary-row total">
                         <span>Total:</span>
-                        <span id="total">$<%= String.format("%.2f", total) %></span>
+                        <span id="total">$<fmt:formatNumber value="${cartTotal + 5}" type="currency" currencySymbol="" maxFractionDigits="2" /></span>
                     </div>
 
-                    <input type="hidden" name="subtotal" value="<%= subtotal %>" />
-                    <input type="hidden" name="discountAmount" value="<%= discountAmount %>" />
-                    <input type="hidden" name="total" value="<%= total %>" />
+                    <input type="hidden" name="subtotal" value="${cartTotal}" />
+                    <input type="hidden" name="discountAmount" id="hiddenDiscountAmount" value="0" />
+                    <input type="hidden" name="total" id="hiddenTotal" value="${cartTotal + 5}" />
                     
                     <button type="submit">Complete Purchase</button>
                     <div class="success-message" id="successMessage">
@@ -246,9 +220,45 @@
     </div>
 
     <script>
+        const subtotalAmount = ${cartTotal != null ? cartTotal : 0};
+        const shippingAmount = 5.00;
+
+        function fillMockData() {
+            document.querySelector('input[name="fullName"]').value = "John Doe";
+            document.querySelector('input[name="email"]').value = "john.doe@example.com";
+            document.querySelector('input[name="address"]').value = "123 Chocolate Lane";
+            document.querySelector('input[name="city"]').value = "San Francisco";
+            document.querySelector('input[name="state"]').value = "CA";
+            document.querySelector('input[name="zip"]').value = "94102";
+            document.querySelector('select[name="country"]').value = "USA";
+            
+            document.querySelector('input[name="cardName"]').value = "John Doe";
+            document.querySelector('input[name="cardNumber"]').value = "4532 1111 2222 3333";
+            document.querySelector('input[name="expiry"]').value = "12/25";
+            document.querySelector('input[name="cvv"]').value = "123";
+        }
+
         function applyDiscount() {
-            const code = document.getElementById("discountCode").value;
-            window.location.href = "payment.jsp?discount=" + encodeURIComponent(code);
+            const code = document.getElementById("discountCode").value.trim();
+            const messageEl = document.getElementById("discountMessage");
+            let discountAmount = 0;
+
+            if (code === "SAVE10") {
+                discountAmount = subtotalAmount * 0.1;
+                messageEl.textContent = "✓ 10% discount applied!";
+            } else if (code === "SAVE20") {
+                discountAmount = subtotalAmount * 0.2;
+                messageEl.textContent = "✓ 20% discount applied!";
+            } else {
+                messageEl.textContent = "Invalid discount code";
+                discountAmount = 0;
+            }
+
+            const newTotal = subtotalAmount + shippingAmount - discountAmount;
+            document.getElementById("discountAmount").textContent = discountAmount.toFixed(2);
+            document.getElementById("total").textContent = "$" + newTotal.toFixed(2);
+            document.getElementById("hiddenDiscountAmount").value = discountAmount;
+            document.getElementById("hiddenTotal").value = newTotal;
         }
 
         // Form validation
