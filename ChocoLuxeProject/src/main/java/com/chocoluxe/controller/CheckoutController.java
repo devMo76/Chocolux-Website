@@ -27,10 +27,7 @@ public class CheckoutController {
     
     @Autowired
     private OrderService orderService;
-    
-    @Autowired
-    private CartService cartService;
-    
+        
     @Autowired
     private ProductService productService;
     
@@ -39,6 +36,11 @@ public class CheckoutController {
      */
     @GetMapping("/checkout")
     public String checkout(Model model, HttpSession session) {
+        // Require login
+        if (session.getAttribute("customerId") == null) {
+            return "redirect:/";
+        }
+        
         @SuppressWarnings("unchecked")
         Map<Integer, Integer> cart = (Map<Integer, Integer>) session.getAttribute("cart");
         

@@ -134,7 +134,7 @@
         <div class="section">
             <h2>Shipping Address</h2>
             <button type="button" class="mock-data-btn" onclick="fillMockData()">📋 Fill Mock Data</button>
-            <form id="paymentForm" action="processPayment.jsp" method="POST">
+            <form id="paymentForm" action="${pageContext.request.contextPath}/checkout/pay" method="POST">
                 <input type="text" placeholder="Full Name" name="fullName" required />
                 <input type="email" placeholder="Email" name="email" required />
                 <input type="text" placeholder="Street Address" name="address" required />
@@ -155,6 +155,11 @@
 
         <div class="section">
             <h2>Payment Information</h2>
+                <select name="paymentMethod" required style="margin-bottom: 10px;">
+                    <option value="">Select Payment Method</option>
+                    <option value="CARD">Credit/Debit Card</option>
+                    <option value="CASH">Cash on Delivery</option>
+                </select>
                 <input type="text" placeholder="Cardholder Name" name="cardName" required />
                 <input type="text" placeholder="Card Number" name="cardNumber" maxlength="19" required />
                 <div class="form-row">
@@ -232,6 +237,7 @@
             document.querySelector('input[name="zip"]').value = "94102";
             document.querySelector('select[name="country"]').value = "USA";
             
+            document.querySelector('select[name="paymentMethod"]').value = "CARD";
             document.querySelector('input[name="cardName"]').value = "John Doe";
             document.querySelector('input[name="cardNumber"]').value = "4532 1111 2222 3333";
             document.querySelector('input[name="expiry"]').value = "12/25";
