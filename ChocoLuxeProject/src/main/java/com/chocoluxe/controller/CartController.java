@@ -34,6 +34,11 @@ public class CartController {
      */
     @GetMapping("/productCart")
     public String viewCart(Model model, HttpSession session) {
+        // Require login for cart page
+        if (session.getAttribute("customerId") == null) {
+            return "redirect:/";
+        }
+
         @SuppressWarnings("unchecked")
         Map<Integer, Integer> cart = (Map<Integer, Integer>) session.getAttribute("cart");
 
@@ -72,6 +77,11 @@ public class CartController {
     public String addToCart(@RequestParam int productId,
             @RequestParam(defaultValue = "1") int quantity,
             HttpSession session) {
+        
+        // Require login for cart operations
+        if (session.getAttribute("customerId") == null) {
+            return "redirect:/";
+        }
 
         @SuppressWarnings("unchecked")
         Map<Integer, Integer> cart = (Map<Integer, Integer>) session.getAttribute("cart");
@@ -90,6 +100,11 @@ public class CartController {
             @RequestParam int quantity,
             HttpSession session) {
 
+        // Require login for cart page
+        if (session.getAttribute("customerId") == null) {
+            return "redirect:/";
+        }
+
         @SuppressWarnings("unchecked")
         Map<Integer, Integer> cart = (Map<Integer, Integer>) session.getAttribute("cart");
 
@@ -105,6 +120,11 @@ public class CartController {
     @PostMapping("/cart/remove")
     public String removeFromCart(@RequestParam int productId, HttpSession session) {
 
+        // Require login for cart page
+        if (session.getAttribute("customerId") == null) {
+            return "redirect:/";
+        }
+
         @SuppressWarnings("unchecked")
         Map<Integer, Integer> cart = (Map<Integer, Integer>) session.getAttribute("cart");
 
@@ -119,6 +139,10 @@ public class CartController {
      */
     @PostMapping("/cart/clear")
     public String clearCart(HttpSession session) {
+        // Require login for cart page
+        if (session.getAttribute("customerId") == null) {
+            return "redirect:/";
+        }
         session.setAttribute("cart", new HashMap<Integer, Integer>());
         return "redirect:/productCart";
     }

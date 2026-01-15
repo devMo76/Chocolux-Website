@@ -158,7 +158,7 @@ pageEncoding="UTF-8"%>
 
 			<div id="login" class="form-section <%= (!isRegisterContext && hasError) ? "active" : "" %>">
 				<h2>Login</h2>
-				<form method="post" action="${pageContext.request.contextPath}/login" id="loginForm">
+				<form method="post" action="/ChocoLuxeProject/login" id="loginForm">
 					<input type="email" id="loginEmail" name="email" placeholder="Email" required />
 					<input type="password" id="loginPassword" name="password" placeholder="Password" required />
 					<button type="submit" class="submit-btn">Login</button>
