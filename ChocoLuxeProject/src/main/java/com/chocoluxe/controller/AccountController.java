@@ -1,7 +1,9 @@
 package com.chocoluxe.controller;
 
 import com.chocoluxe.model.Customer;
+import com.chocoluxe.model.Order;
 import com.chocoluxe.service.CustomerService;
+import com.chocoluxe.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,6 +12,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.servlet.http.HttpSession;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Controller for customer account management.
@@ -19,6 +24,9 @@ public class AccountController {
     
     @Autowired
     private CustomerService customerService;
+
+    @Autowired
+    private OrderService orderService;
     
     /**
      * Display account page.
@@ -33,6 +41,29 @@ public class AccountController {
         
         Customer customer = customerService.getById(customerId);
         model.addAttribute("customer", customer);
+
+        // Fetch order statistics
+        List<Order> orders = orderService.getOrdersByCustomerId(customerId);
+        int totalOrders = orders != null ? orders.size() : 0;
+
+        BigDecimal totalSpent = BigDecimal.ZERO;
+        int activeOrders = 0;
+        Set<String> activeStatuses = Set.of("PLACED", "PAID", "SHIPPED");
+
+        if (orders != null) {
+            for (Order order : orders) {
+                if (order.getTotalAmount() != null) {
+                    totalSpent = totalSpent.add(order.getTotalAmount());
+                }
+                if (activeStatuses.contains(order.getStatus())) {
+                    activeOrders++;
+                }
+            }
+        }
+
+        model.addAttribute("totalOrders", totalOrders);
+        model.addAttribute("totalSpent", totalSpent);
+        model.addAttribute("activeOrders", activeOrders);
         
         return "account";
     }

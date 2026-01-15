@@ -66,9 +66,7 @@
 </style>
 
 <nav class="navbar">
-	<a href="${pageContext.request.contextPath}/shop" class="nav-logo"
-		>CHOCOLUXE</a
-	>
+	<a href="${pageContext.request.contextPath}/" class="nav-logo">CHOCOLUXE</a>
 
 	<ul class="nav-links">
 		<li>
