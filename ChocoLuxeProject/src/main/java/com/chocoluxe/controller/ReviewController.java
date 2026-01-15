@@ -30,11 +30,18 @@ public class ReviewController {
      * Display add review page.
      */
     @GetMapping("/addReview")
-    public String addReview(Model model, HttpSession session) {
+    public String addReview(@RequestParam(required = false) String success,
+                           Model model, 
+                           HttpSession session) {
         Integer customerId = (Integer) session.getAttribute("customerId");
 
         if (customerId == null) {
             return "redirect:/";
+        }
+
+        // Show success message if redirected after successful submission
+        if ("true".equals(success)) {
+            model.addAttribute("successMessage", "Review submitted successfully!");
         }
 
         // Get all products for dropdown
@@ -73,10 +80,7 @@ public class ReviewController {
 
         reviewService.createReview(customerId, productId, rating, comment);
 
-        model.addAttribute("successMessage", "Review submitted successfully!");
-        model.addAttribute("products", productService.getActiveProducts());
-        model.addAttribute("myReviews", reviewService.getReviewsByCustomerId(customerId));
-
-        return "addReview";
+        // Redirect to avoid form resubmission on page refresh
+        return "redirect:/addReview?success=true";
     }
 }

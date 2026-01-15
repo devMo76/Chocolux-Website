@@ -17,6 +17,9 @@ public class Review {
     // Optional: For displaying customer name in reviews
     private String customerName;
     
+    // Optional: For displaying product name in reviews
+    private String productName;
+    
     public Review() {}
     
     public Review(int customerId, int productId, int rating, String comment) {
@@ -81,6 +84,14 @@ public class Review {
     
     public void setCustomerName(String customerName) {
         this.customerName = customerName;
+    }
+    
+    public String getProductName() {
+        return productName;
+    }
+    
+    public void setProductName(String productName) {
+        this.productName = productName;
     }
 }
 

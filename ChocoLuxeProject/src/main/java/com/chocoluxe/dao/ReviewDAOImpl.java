@@ -87,7 +87,10 @@ public class ReviewDAOImpl implements ReviewDAO {
     @Override
     public List<Review> getReviewsByCustomerId(int customerId) {
         List<Review> reviews = new ArrayList<>();
-        String sql = "SELECT * FROM reviews WHERE customer_id = ? ORDER BY created_at DESC";
+        String sql = "SELECT r.*, c.full_name as customer_name, p.name as product_name FROM reviews r " +
+                     "LEFT JOIN customers c ON r.customer_id = c.id " +
+                     "LEFT JOIN products p ON r.product_id = p.id " +
+                     "WHERE r.customer_id = ? ORDER BY r.created_at DESC";
         
         try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -171,6 +174,16 @@ public class ReviewDAOImpl implements ReviewDAO {
             String customerName = rs.getString("customer_name");
             if (customerName != null) {
                 review.setCustomerName(customerName);
+            }
+        } catch (SQLException e) {
+            // Column doesn't exist in this query, ignore
+        }
+        
+        // Try to get product_name if available (from JOIN)
+        try {
+            String productName = rs.getString("product_name");
+            if (productName != null) {
+                review.setProductName(productName);
             }
         } catch (SQLException e) {
             // Column doesn't exist in this query, ignore
