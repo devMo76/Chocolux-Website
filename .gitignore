@@ -1,0 +1,10 @@
+target/
+*.class
+*.war
+*.jar
+.idea/
+*.iml
+.vscode/
+*.log
+.env
+.DS_Store
