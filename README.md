@@ -1,117 +1,94 @@
-# ChocoLuxe - Premium Chocolate E-Commerce Platform
+# ChocoLuxe
 
-ChocoLuxe is a full-stack e-commerce web application for a premium chocolate store. It features a customer-facing storefront with product browsing, cart management, checkout, order tracking, and reviews, as well as a staff/admin panel for product management, order management, and sales analytics.
+ChocoLuxe is a Spring MVC e-commerce application for a premium chocolate store. It provides a customer storefront for discovering and ordering products and a separate staff/admin area for managing the catalogue, orders, and sales reporting.
 
-## Technologies Used
+## Features
 
-### Backend
+### Customer side
 
-| Technology | Version | Purpose |
-|---|---|---|
-| **Java** | 8 | Core programming language |
-| **Spring MVC** | 5.3.36 | Web framework providing the MVC architecture, request routing, and dependency injection |
-| **Spring JDBC** | 5.3.36 | Database access layer using `JdbcTemplate` for executing SQL queries |
-| **Javax Servlet API** | 4.0.1 | Servlet specification for handling HTTP requests and responses |
-| **jBCrypt** | 0.4 | Password hashing library used for secure authentication |
-| **MySQL Connector/J** | 8.0.33 | JDBC driver for connecting to the MySQL database |
+- Account registration, sign-in, and profile management
+- Product catalogue with product details and images
+- Session-based shopping cart
+- Checkout and payment recording
+- Order history and status tracking
+- Product ratings and reviews
 
-### Frontend
+### Admin side
 
-| Technology | Purpose |
-|---|---|
-| **JSP (JavaServer Pages)** | Server-side view rendering with embedded Java code |
-| **JSTL 1.2** | JSP Standard Tag Library for cleaner template logic (loops, conditionals, formatting) |
-| **HTML5** | Page structure and semantic markup |
-| **CSS3** | Styling, responsive grid layouts, and UI theming |
-| **JavaScript (Vanilla)** | Client-side form validation, tab navigation, and dynamic DOM manipulation |
+- Separate staff authentication and protected routes
+- Product and inventory management
+- Order management and status updates
+- Sales analytics and transaction reports
 
-### Database
+## Tech stack
 
-| Technology | Version | Purpose |
-|---|---|---|
-| **MySQL** | 8.0+ | Relational database storing customers, staff, products, orders, order items, reviews, and payments |
+- Java 8
+- Spring MVC and Spring JDBC 5.3.36
+- JSP, JSTL, HTML, CSS, and JavaScript
+- MySQL with Connector/J 8.0.33
+- BCrypt for password hashing
+- Maven WAR packaging
+- Apache Tomcat 9.0.71
+- JUnit 4.13.2
 
-The schema consists of 7 tables with foreign key relationships, indexing, and check constraints.
+## Prerequisites
 
-### Build & Deployment
-
-| Technology | Version | Purpose |
-|---|---|---|
-| **Apache Maven** | 3.x | Build automation, dependency management, and WAR packaging |
-| **Apache Tomcat** | 9.x | Servlet container / application server for deploying the WAR file |
-| **Maven Compiler Plugin** | 3.11.0 | Compiles Java source code targeting Java 8 |
-| **Maven WAR Plugin** | 3.3.2 | Packages the application as a `.war` archive for deployment |
-
-### Testing
-
-| Technology | Version | Purpose |
-|---|---|---|
-| **JUnit** | 4.13.2 | Unit testing framework |
-
-## Project Structure
-
-```
-ChocoLuxeProject/
-├── pom.xml                          # Maven build configuration
-├── DATABASE_SCHEMA.sql              # Full database schema with sample data
-├── src/main/java/com/chocoluxe/
-│   ├── config/                      # Database configuration (DataSource bean)
-│   ├── controller/                  # Spring MVC controllers (Auth, Cart, Checkout, Product, Order, Review, Admin)
-│   ├── dao/                         # Data Access Objects (interfaces + JDBC implementations)
-│   ├── filter/                      # Servlet filters for customer and staff authentication
-│   ├── model/                       # Domain models (Customer, Staff, Product, Order, OrderItem, Payment, Review)
-│   └── service/                     # Service layer (business logic)
-├── src/main/webapp/
-│   ├── resources/images/            # Product images
-│   └── WEB-INF/
-│       ├── web.xml                  # Servlet and filter configuration
-│       ├── spring-servlet.xml       # Spring MVC context configuration
-│       └── views/                   # JSP view templates
-└── target/                          # Compiled output and WAR file
-```
-
-## Key Features
-
-- **Customer Authentication** — Registration and login with BCrypt-hashed passwords
-- **Staff Authentication** — Separate login flow for staff and admin users with role-based access
-- **Product Catalogue** — Browse and search chocolate products with images and descriptions
-- **Shopping Cart** — Session-based cart with add/remove/update functionality
-- **Checkout & Payment** — Order placement with payment processing (card/cash)
-- **Order Tracking** — Customers can view order status (Placed, Paid, Shipped, Delivered, Cancelled)
-- **Product Reviews** — Customers can rate and review purchased products
-- **Admin Product Management** — CRUD operations on the product inventory
-- **Admin Order Management** — View and update order statuses
-- **Sales Analytics & Reports** — Transaction history and sales reporting dashboard
-- **Route Protection** — Servlet filters enforce authentication on protected pages
-
-## Getting Started
-
-### Prerequisites
-
-- Java 8+
-- Apache Tomcat 9
-- MySQL 8.0+
+- JDK 8
 - Apache Maven 3.x
+- Apache Tomcat 9.0.71 (the version declared by the project)
+- MySQL 8.0 or a compatible MySQL server
 
-### Setup
+## Setup
 
-1. **Create the database** — Run `DATABASE_SCHEMA.sql` against your MySQL instance to create the `chocoluxe_db` database, tables, and sample data.
+1. Clone the repository and enter the Maven project:
 
-2. **Configure the database connection** — Edit `src/main/java/com/chocoluxe/config/DatabaseConfig.java` and update the username and password to match your MySQL installation.
+   ```bash
+   cd ChocoLuxeProject
+   ```
 
-3. **Build the project:**
+2. Create and import the database schema. The schema script creates `chocoluxe_db` and loads the included starter data:
+
+   ```bash
+   mysql -u <database-user> -p < DATABASE_SCHEMA.sql
+   ```
+
+3. Set the database environment variables before starting Tomcat. `DB_URL` and `DB_USER` have local-development defaults, but `DB_PASSWORD` is required.
+
+   PowerShell:
+
+   ```powershell
+   $env:DB_URL = "jdbc:mysql://localhost:3306/chocoluxe_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+   $env:DB_USER = "<database-user>"
+   $env:DB_PASSWORD = Read-Host "Database password"
+   ```
+
+   Bash:
+
+   ```bash
+   export DB_URL='jdbc:mysql://localhost:3306/chocoluxe_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true'
+   export DB_USER='<database-user>'
+   read -rsp 'Database password: ' DB_PASSWORD && export DB_PASSWORD
+   ```
+
+   Ensure these variables are also available to the process that launches Tomcat. Do not commit credentials or `.env` files.
+
+4. Build the WAR from the `ChocoLuxeProject` directory:
+
    ```bash
    mvn clean package
    ```
 
-4. **Deploy** — Copy `target/ChocoLuxeProject.war` to your Tomcat `webapps/` directory, or deploy it through the Tomcat Manager.
+5. Deploy `target/ChocoLuxeProject.war` to Tomcat's `webapps` directory, then start Tomcat.
 
-5. **Access the application** — Open `http://localhost:8080/ChocoLuxeProject/` in your browser.
+6. Open `http://localhost:8080/ChocoLuxeProject/`.
 
-### Sample Accounts
+## Screenshots
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@chocoluxe.com | admin123 |
-| Staff | staff@chocoluxe.com | admin123 |
-| Customer | customer@test.com | customer123 |
+Screenshot placeholders:
+
+- Customer catalogue: `docs/screenshots/01.png`
+- Shopping cart and checkout: `docs/screenshots/02.png`
+- Admin dashboard: `docs/screenshots/03.png`
+- Product and order management: `docs/screenshots/04.png`
+
+Add captured images at those paths and replace these placeholders with Markdown image links when they are available.
